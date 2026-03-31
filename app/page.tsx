@@ -8,8 +8,30 @@ import StringSimulator from '../components/StringSimulator';
 import PostfixDisplay from '../components/PostfixDisplay';
 import TransitionTable from '../components/TransitionTable';
 import KeyboardShortcuts from '../components/KeyboardShortcuts';
+import ExportMenu from '../components/ExportMenu';
+import HelpModal from '../components/HelpModal';
+import { useEffect } from 'react';
+import { useAutomataStore } from '../store/automataStore';
 
 export default function HomePage() {
+  const { setRegex, setViewMode, compile } = useAutomataStore();
+
+  // Handle URL parameters on initial load
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const regexParam = params.get('regex');
+    const viewParam = params.get('view');
+
+    if (regexParam) {
+      setRegex(regexParam);
+      // Wait a tick for state to update, then compile
+      setTimeout(() => compile(), 10);
+    }
+    
+    if (viewParam && ['nfa', 'dfa', 'minDfa'].includes(viewParam)) {
+      setTimeout(() => setViewMode(viewParam as any), 20);
+    }
+  }, [setRegex, setViewMode, compile]);
   return (
     <div
       style={{
@@ -80,7 +102,9 @@ export default function HomePage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className="badge badge-accent">v0.1</span>
+          <HelpModal />
+          <ExportMenu />
+          <span className="badge badge-accent" style={{ marginLeft: '8px' }}>v0.1</span>
         </div>
       </header>
 
