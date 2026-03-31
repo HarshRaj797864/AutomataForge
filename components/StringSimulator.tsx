@@ -14,6 +14,7 @@ export default function StringSimulator() {
     dfa,
     setGraph,
     viewMode,
+    setViewMode,
     nfa,
   } = useAutomataStore();
   const [inputValue, setInputValue] = useState('');
@@ -42,6 +43,12 @@ export default function StringSimulator() {
     // Switch to DFA/MinDFA view to show simulation
     const activeAutomaton = minDfa ?? dfa;
     if (!activeAutomaton) return;
+
+    if (minDfa) {
+      setViewMode('minDfa');
+    } else if (dfa) {
+      setViewMode('dfa');
+    }
 
     setAnimStep(0);
 
@@ -132,11 +139,11 @@ export default function StringSimulator() {
         />
         <button
           id="sim-run"
-          className={`btn btn-secondary ${!automaton ? 'btn-disabled' : ''}`}
+          className={`btn btn-primary ${!automaton ? 'btn-disabled' : ''}`}
           onClick={handleSimulate}
-          style={{ whiteSpace: 'nowrap' }}
+          style={{ whiteSpace: 'nowrap', padding: '0 24px', fontSize: '15px', fontWeight: 600 }}
         >
-          Test
+          Test String
         </button>
       </div>
 
@@ -157,37 +164,39 @@ export default function StringSimulator() {
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', width: '100%', textAlign: 'center' }}>
             {automaton ? 'Enter a string and click Test' : 'Compile a regex first'}
           </p>
-        ) : (
-          <>
-            <div>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', color: 'var(--text-primary)' }}>
-                &quot;{simulation.inputString}&quot;
-              </span>
-              <span
-                className={`badge ${resultBadgeClass[simulation.result]}`}
-                style={{ marginLeft: '8px' }}
-              >
-                {simulation.result}
-              </span>
+          <div style={{ width: '100%', padding: '4px 0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', color: 'var(--text-primary)', fontWeight: 600 }}>
+                  &quot;{simulation.inputString}&quot;
+                </span>
+                <span
+                  className={`badge ${resultBadgeClass[simulation.result]}`}
+                  style={{ marginLeft: '12px', fontSize: '12px', padding: '4px 8px' }}
+                >
+                  {simulation.result.toUpperCase()}
+                </span>
+              </div>
             </div>
-            <div style={{ display: 'flex', gap: '4px' }}>
+            
+            <div style={{ display: 'flex', gap: '12px', marginTop: '16px', width: '100%' }}>
               <button
-                className="btn btn-ghost btn-sm"
+                className="btn btn-secondary"
                 onClick={handleAnimate}
-                style={{ fontSize: '11px' }}
+                style={{ flex: 1, fontSize: '14px', fontWeight: 600, padding: '10px' }}
                 title="Animate traversal on canvas"
               >
                 ▶ Animate
               </button>
               <button
-                className="btn btn-ghost btn-sm"
+                className="btn btn-ghost"
                 onClick={handleReset}
-                style={{ fontSize: '11px' }}
+                style={{ flex: 1, fontSize: '14px', fontWeight: 600, padding: '10px', background: 'rgba(255,255,255,0.05)' }}
               >
                 Clear
               </button>
             </div>
-          </>
+          </div>
         )}
       </div>
 

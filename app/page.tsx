@@ -3,7 +3,6 @@
 import RegexInput from '../components/RegexInput';
 import AutomataCanvas from '../components/AutomataCanvas';
 import ConversionPanel from '../components/ConversionPanel';
-import StepControls from '../components/StepControls';
 import StringSimulator from '../components/StringSimulator';
 import TransitionTable from '../components/TransitionTable';
 import KeyboardShortcuts from '../components/KeyboardShortcuts';
@@ -162,9 +161,6 @@ export default function HomePage() {
                 </div>
                 <div style={{ flex: 1, position: 'relative' }}>
                   <AutomataCanvas />
-                </div>
-                <div style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 10 }}>
-                  <StepControls />
                 </div>
               </>
             ) : (

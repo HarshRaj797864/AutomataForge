@@ -1,8 +1,10 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useEffect } from 'react';
 import {
   ReactFlow,
+  ReactFlowProvider,
+  useReactFlow,
   Background,
   Controls,
   MiniMap,
@@ -68,14 +70,15 @@ function SelfLoopEdge({
   data,
 }: EdgeProps<Edge<SelfLoopData>>) {
   const isHL = data?.isHighlighted ?? false;
-  const loopRadius = 25;
+  const loopRadius = 40;
   const strokeColor = isHL ? 'var(--accent-secondary)' : 'var(--text-muted)';
 
-  // Draw a circular loop above the node
-  const path = `M ${sourceX} ${sourceY - 28}
-    C ${sourceX - loopRadius * 2} ${sourceY - 28 - loopRadius * 2.5},
-      ${sourceX + loopRadius * 2} ${sourceY - 28 - loopRadius * 2.5},
-      ${sourceX} ${sourceY - 28}`;
+  // Draw a circular loop above the node.
+  // We use Y - 38 because nodes are 76px tall (radius 38)
+  const path = `M ${sourceX} ${sourceY - 38}
+    C ${sourceX - loopRadius * 2} ${sourceY - 38 - loopRadius * 2.5},
+      ${sourceX + loopRadius * 2} ${sourceY - 38 - loopRadius * 2.5},
+      ${sourceX} ${sourceY - 38}`;
 
   return (
     <>
@@ -94,15 +97,16 @@ function SelfLoopEdge({
           <div
             style={{
               position: 'absolute',
-              transform: `translate(-50%, -50%) translate(${sourceX}px, ${sourceY - 80}px)`,
+              transform: `translate(-50%, -50%) translate(${sourceX}px, ${sourceY - 110}px)`,
               background: 'var(--bg-primary)',
-              padding: '2px 6px',
+              padding: '2px 8px',
               borderRadius: '4px',
-              fontSize: '12px',
+              fontSize: '14px',
               fontFamily: 'var(--font-mono)',
-              fontWeight: 500,
+              fontWeight: 600,
               color: isHL ? 'var(--accent-secondary)' : 'var(--text-secondary)',
               pointerEvents: 'none',
+              border: `1px solid ${isHL ? 'rgba(6, 182, 212, 0.3)' : 'var(--border-subtle)'}`,
             }}
           >
             {label}
@@ -264,8 +268,18 @@ function EmptyCanvas() {
 
 // ─── Main Canvas ────────────────────────────────────────────────────────────
 
-export default function AutomataCanvas() {
+function CanvasInner() {
   const { nodes, edges } = useAutomataStore();
+  const { fitView } = useReactFlow();
+
+  // Re-adjust camera whenever nodes structurally change (e.g. view mode switch)
+  useEffect(() => {
+    if (nodes.length > 0) {
+      setTimeout(() => {
+        fitView({ padding: 0.3, duration: 800 });
+      }, 50);
+    }
+  }, [nodes.length, fitView]);
 
   const flowNodes = useMemo(
     () =>
@@ -353,5 +367,13 @@ export default function AutomataCanvas() {
         />
       </ReactFlow>
     </div>
+  );
+}
+
+export default function AutomataCanvas() {
+  return (
+    <ReactFlowProvider>
+      <CanvasInner />
+    </ReactFlowProvider>
   );
 }

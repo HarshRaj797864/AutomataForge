@@ -382,15 +382,14 @@ body::before {
 
 .automata-node.start-state {
   border-color: var(--accent-secondary);
-  box-shadow: 0 0 12px var(--accent-glow-cyan);
 }
 
 .automata-node.accept-state {
-  box-shadow: 0 0 0 3px var(--bg-elevated), 0 0 0 5px var(--accent-primary);
+  box-shadow: 0 0 0 6px var(--bg-elevated), 0 0 0 8px var(--accent-primary);
 }
 
 .automata-node.start-state.accept-state {
-  box-shadow: 0 0 0 3px var(--bg-elevated), 0 0 0 5px var(--accent-primary), 0 0 16px var(--accent-glow-cyan);
+  box-shadow: 0 0 0 6px var(--bg-elevated), 0 0 0 8px var(--accent-primary);
 }
 
 .automata-node.highlighted {
