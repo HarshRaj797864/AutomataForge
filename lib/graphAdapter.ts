@@ -8,8 +8,8 @@
 import dagre from 'dagre';
 import type { NFA, DFA, AutomataNode, AutomataEdge } from '../types/automata';
 
-const NODE_WIDTH = 80;
-const NODE_HEIGHT = 80;
+const NODE_WIDTH = 100;
+const NODE_HEIGHT = 100;
 
 /**
  * Apply Dagre auto-layout to a set of nodes and edges.
@@ -31,10 +31,10 @@ function applyDagreLayout(
   });
 
   nodes.forEach((node) => {
-    // Calculate approximate width: 56px base + ~8px per character.
+    // Calculate approximate width: 76px base + ~12px per character.
     // This allows wide '{q1,q2,q4}' labels to route edges correctly.
     const labelLen = node.data.label ? String(node.data.label).length : 0;
-    const dynWidth = Math.max(NODE_WIDTH, 56 + labelLen * 8);
+    const dynWidth = Math.max(NODE_WIDTH, 76 + labelLen * 12);
     g.setNode(node.id, { width: dynWidth, height: NODE_HEIGHT });
   });
 
@@ -47,7 +47,7 @@ function applyDagreLayout(
   return nodes.map((node) => {
     const dagreNode = g.node(node.id);
     const labelLen = node.data.label ? String(node.data.label).length : 0;
-    const dynWidth = Math.max(NODE_WIDTH, 56 + labelLen * 8);
+    const dynWidth = Math.max(NODE_WIDTH, 76 + labelLen * 12);
     
     return {
       ...node,

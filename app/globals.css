@@ -366,16 +366,16 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 56px;
-  height: 56px;
-  padding: 0 16px;
-  border-radius: 28px;
+  min-width: 76px;
+  height: 76px;
+  padding: 0 20px;
+  border-radius: 38px;
   background: var(--bg-elevated);
   border: 2px solid var(--border-medium);
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   transition: all var(--transition-fast);
   position: relative;
 }

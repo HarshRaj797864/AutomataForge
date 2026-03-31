@@ -37,8 +37,7 @@ export default function HomePage() {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        height: '100vh',
-        overflow: 'hidden',
+        minHeight: '100vh',
         position: 'relative',
         zIndex: 1,
       }}
@@ -126,8 +125,7 @@ export default function HomePage() {
         style={{
           flex: 1,
           display: 'flex',
-          overflow: 'hidden',
-          minHeight: 0,
+          minHeight: '850px',
         }}
       >
         {/* ─── Left Area (Canvas / Table Workspace) ───────────── */}
@@ -156,13 +154,13 @@ export default function HomePage() {
             </button>
           </div>
 
-          <div style={{ flex: 1, position: 'relative', overflow: 'hidden', display: 'flex' }}>
+          <div style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column' }}>
             {activeTab === 'visual' ? (
               <>
                 <div style={{ position: 'absolute', top: 16, left: 16, zIndex: 10 }}>
                   <ConversionPanel />
                 </div>
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, position: 'relative' }}>
                   <AutomataCanvas />
                 </div>
                 <div style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 10 }}>
