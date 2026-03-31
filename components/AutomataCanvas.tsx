@@ -299,7 +299,8 @@ export default function AutomataCanvas() {
       <div
         className="glass-card"
         style={{
-          flex: 1,
+          width: 'calc(100% - 40px)',
+          height: '100%',
           margin: '0 20px',
           overflow: 'hidden',
           position: 'relative',
@@ -314,7 +315,8 @@ export default function AutomataCanvas() {
     <div
       className="glass-card"
       style={{
-        flex: 1,
+        width: 'calc(100% - 40px)',
+        height: '100%',
         margin: '0 20px',
         overflow: 'hidden',
         position: 'relative',
