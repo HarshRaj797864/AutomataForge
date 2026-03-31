@@ -12,6 +12,11 @@ import {
   Position,
   type NodeProps,
   BackgroundVariant,
+  MarkerType,
+  type EdgeProps,
+  BaseEdge,
+  getBezierPath,
+  EdgeLabelRenderer,
 } from '@xyflow/react';
 import { useAutomataStore } from '../store/automataStore';
 
@@ -48,11 +53,196 @@ function AutomataNodeComponent({ data }: NodeProps<Node<AutomataNodeData>>) {
   );
 }
 
-// ─── Node Types ─────────────────────────────────────────────────────────────
+// ─── Custom Edge Component (Self-Loop) ──────────────────────────────────────
+
+interface SelfLoopData {
+  isHighlighted: boolean;
+  [key: string]: unknown;
+}
+
+function SelfLoopEdge({
+  id,
+  sourceX,
+  sourceY,
+  label,
+  data,
+}: EdgeProps<Edge<SelfLoopData>>) {
+  const isHL = data?.isHighlighted ?? false;
+  const loopRadius = 25;
+  const strokeColor = isHL ? 'var(--accent-secondary)' : 'var(--text-muted)';
+
+  // Draw a circular loop above the node
+  const path = `M ${sourceX} ${sourceY - 28}
+    C ${sourceX - loopRadius * 2} ${sourceY - 28 - loopRadius * 2.5},
+      ${sourceX + loopRadius * 2} ${sourceY - 28 - loopRadius * 2.5},
+      ${sourceX} ${sourceY - 28}`;
+
+  return (
+    <>
+      <BaseEdge
+        id={id}
+        path={path}
+        style={{
+          stroke: strokeColor,
+          strokeWidth: isHL ? 2.5 : 1.5,
+          fill: 'none',
+        }}
+        markerEnd={`url(#self-loop-arrow-${isHL ? 'hl' : 'normal'})`}
+      />
+      {label && (
+        <EdgeLabelRenderer>
+          <div
+            style={{
+              position: 'absolute',
+              transform: `translate(-50%, -50%) translate(${sourceX}px, ${sourceY - 80}px)`,
+              background: 'var(--bg-primary)',
+              padding: '2px 6px',
+              borderRadius: '4px',
+              fontSize: '12px',
+              fontFamily: 'var(--font-mono)',
+              fontWeight: 500,
+              color: isHL ? 'var(--accent-secondary)' : 'var(--text-secondary)',
+              pointerEvents: 'none',
+            }}
+          >
+            {label}
+          </div>
+        </EdgeLabelRenderer>
+      )}
+    </>
+  );
+}
+
+// ─── Custom Standard Edge ───────────────────────────────────────────────────
+
+interface AutomataEdgeData {
+  isHighlighted: boolean;
+  [key: string]: unknown;
+}
+
+function AutomataEdgeComponent({
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  label,
+  data,
+}: EdgeProps<Edge<AutomataEdgeData>>) {
+  const isHL = data?.isHighlighted ?? false;
+  const [edgePath, labelX, labelY] = getBezierPath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
+    curvature: 0.25,
+  });
+
+  return (
+    <>
+      <BaseEdge
+        id={id}
+        path={edgePath}
+        style={{
+          stroke: isHL ? 'var(--accent-secondary)' : 'var(--text-muted)',
+          strokeWidth: isHL ? 2.5 : 1.5,
+        }}
+        markerEnd={`url(#arrow-${isHL ? 'hl' : 'normal'})`}
+      />
+      {label && (
+        <EdgeLabelRenderer>
+          <div
+            style={{
+              position: 'absolute',
+              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+              background: 'var(--bg-primary)',
+              padding: '2px 8px',
+              borderRadius: '4px',
+              fontSize: '12px',
+              fontFamily: 'var(--font-mono)',
+              fontWeight: 500,
+              color: isHL ? 'var(--accent-secondary)' : 'var(--text-secondary)',
+              pointerEvents: 'none',
+              border: `1px solid ${isHL ? 'rgba(6, 182, 212, 0.3)' : 'var(--border-subtle)'}`,
+            }}
+          >
+            {label}
+          </div>
+        </EdgeLabelRenderer>
+      )}
+    </>
+  );
+}
+
+// ─── Node & Edge Types ──────────────────────────────────────────────────────
 
 const nodeTypes = {
   automataNode: AutomataNodeComponent,
 };
+
+const edgeTypes = {
+  automataEdge: AutomataEdgeComponent,
+  selfLoop: SelfLoopEdge,
+};
+
+// ─── Arrow Marker Defs ──────────────────────────────────────────────────────
+
+function ArrowDefs() {
+  return (
+    <svg style={{ position: 'absolute', width: 0, height: 0 }}>
+      <defs>
+        <marker
+          id="arrow-normal"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--text-muted)" />
+        </marker>
+        <marker
+          id="arrow-hl"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-secondary)" />
+        </marker>
+        <marker
+          id="self-loop-arrow-normal"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--text-muted)" />
+        </marker>
+        <marker
+          id="self-loop-arrow-hl"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-secondary)" />
+        </marker>
+      </defs>
+    </svg>
+  );
+}
 
 // ─── Empty State ────────────────────────────────────────────────────────────
 
@@ -89,29 +279,13 @@ export default function AutomataCanvas() {
   const flowEdges = useMemo(
     () =>
       edges.map((e) => ({
-        ...e,
-        style: {
-          stroke: e.data?.isHighlighted ? 'var(--accent-secondary)' : 'var(--text-muted)',
-          strokeWidth: e.data?.isHighlighted ? 2.5 : 1.5,
-        },
-        labelStyle: {
-          fill: 'var(--text-secondary)',
-          fontFamily: 'var(--font-mono)',
-          fontSize: '12px',
-          fontWeight: 500,
-        },
-        labelBgStyle: {
-          fill: 'var(--bg-primary)',
-          fillOpacity: 0.9,
-        },
-        labelBgPadding: [6, 4] as [number, number],
-        labelBgBorderRadius: 4,
-        markerEnd: {
-          type: 'arrowclosed' as const,
-          color: e.data?.isHighlighted ? 'var(--accent-secondary)' : 'var(--text-muted)',
-          width: 16,
-          height: 16,
-        },
+        id: e.id,
+        source: e.source,
+        target: e.target,
+        label: e.label,
+        type: e.type || 'automataEdge',
+        animated: e.animated,
+        data: e.data,
       })) as Edge[],
     [edges]
   );
@@ -146,15 +320,17 @@ export default function AutomataCanvas() {
         position: 'relative',
       }}
     >
+      <ArrowDefs />
       <ReactFlow
         nodes={flowNodes}
         edges={flowEdges}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         onInit={onInit}
         fitView
         fitViewOptions={{ padding: 0.3 }}
-        minZoom={0.3}
-        maxZoom={2}
+        minZoom={0.2}
+        maxZoom={3}
         attributionPosition="bottom-left"
         proOptions={{ hideAttribution: true }}
       >
