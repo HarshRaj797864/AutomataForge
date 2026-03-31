@@ -1,41 +1,116 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useAutomataStore } from '../store/automataStore';
+import { simulateString } from '../lib/simulator';
+import { automatonToGraph } from '../lib/graphAdapter';
 
 export default function StringSimulator() {
-  const { simulation, setSimulation, resetSimulation, minDfa, dfa } = useAutomataStore();
+  const {
+    simulation,
+    setSimulation,
+    resetSimulation,
+    minDfa,
+    dfa,
+    setGraph,
+    viewMode,
+    nfa,
+  } = useAutomataStore();
   const [inputValue, setInputValue] = useState('');
+  const [animStep, setAnimStep] = useState(-1);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const automaton = minDfa ?? dfa;
 
   const handleSimulate = useCallback(() => {
     if (!automaton || !inputValue.trim()) return;
 
-    // TODO: Implement actual simulation logic in a later phase
-    // For now, just set up the state
-    setSimulation({
-      inputString: inputValue,
-      currentIndex: 0,
-      currentStates: new Set(),
-      result: 'running',
-      path: [],
-    });
+    const result = simulateString(inputValue, automaton);
+    setSimulation(result);
+    setAnimStep(-1);
+
+    // Stop any running animation
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
   }, [automaton, inputValue, setSimulation]);
+
+  const handleAnimate = useCallback(() => {
+    if (!automaton || simulation.result === 'idle') return;
+
+    // Switch to DFA/MinDFA view to show simulation
+    const activeAutomaton = minDfa ?? dfa;
+    if (!activeAutomaton) return;
+
+    setAnimStep(0);
+
+    // Auto-step animation
+    let step = 0;
+    intervalRef.current = setInterval(() => {
+      step++;
+      if (step >= simulation.path.length) {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+          intervalRef.current = null;
+        }
+        // Show final state
+        setAnimStep(simulation.path.length - 1);
+        return;
+      }
+      setAnimStep(step);
+    }, 600);
+  }, [automaton, simulation, minDfa, dfa]);
+
+  // Update graph highlighting when animation step changes
+  useEffect(() => {
+    if (animStep < 0 || !automaton) return;
+
+    const activeStateId = simulation.path[animStep]?.stateId;
+    if (!activeStateId) return;
+
+    const { nodes, edges } = automatonToGraph(
+      automaton,
+      undefined,
+      undefined,
+      activeStateId
+    );
+    setGraph(nodes, edges);
+
+    return () => {
+      // Cleanup: restore graph without highlights
+    };
+  }, [animStep, automaton, simulation.path, setGraph]);
 
   const handleReset = useCallback(() => {
     resetSimulation();
     setInputValue('');
-  }, [resetSimulation]);
+    setAnimStep(-1);
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    // Restore the graph without simulation highlights
+    const activeAutomaton =
+      viewMode === 'nfa' ? nfa :
+      viewMode === 'dfa' ? dfa :
+      minDfa;
+    if (activeAutomaton) {
+      const { nodes, edges } = automatonToGraph(activeAutomaton);
+      setGraph(nodes, edges);
+    }
+  }, [resetSimulation, viewMode, nfa, dfa, minDfa, setGraph]);
 
-  const resultColor = {
-    accepted: 'var(--success)',
-    rejected: 'var(--error)',
-    running: 'var(--accent-secondary)',
-    idle: 'var(--text-muted)',
-  };
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, []);
 
-  const resultBadgeClass = {
+  const resultBadgeClass: Record<string, string> = {
     accepted: 'badge-success',
     rejected: 'badge-error',
     running: 'badge-accent',
@@ -61,11 +136,6 @@ export default function StringSimulator() {
           onClick={handleSimulate}
           style={{ whiteSpace: 'nowrap' }}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 4l16 16" />
-            <path d="M12 4v8" />
-            <path d="M4 12h8" />
-          </svg>
           Test
         </button>
       </div>
@@ -93,22 +163,30 @@ export default function StringSimulator() {
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', color: 'var(--text-primary)' }}>
                 &quot;{simulation.inputString}&quot;
               </span>
-              {simulation.result !== 'running' && (
-                <span
-                  className={`badge ${resultBadgeClass[simulation.result]}`}
-                  style={{ marginLeft: '8px' }}
-                >
-                  {simulation.result}
-                </span>
-              )}
+              <span
+                className={`badge ${resultBadgeClass[simulation.result]}`}
+                style={{ marginLeft: '8px' }}
+              >
+                {simulation.result}
+              </span>
             </div>
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={handleReset}
-              style={{ fontSize: '11px' }}
-            >
-              Clear
-            </button>
+            <div style={{ display: 'flex', gap: '4px' }}>
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={handleAnimate}
+                style={{ fontSize: '11px' }}
+                title="Animate traversal on canvas"
+              >
+                ▶ Animate
+              </button>
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={handleReset}
+                style={{ fontSize: '11px' }}
+              >
+                Clear
+              </button>
+            </div>
           </>
         )}
       </div>
@@ -125,42 +203,82 @@ export default function StringSimulator() {
             borderRadius: 'var(--radius-md)',
             border: '1px solid var(--border-subtle)',
             overflowX: 'auto',
+            flexWrap: 'wrap',
           }}
         >
-          {simulation.inputString.split('').map((char, i) => (
-            <span
-              key={i}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '28px',
-                height: '28px',
-                borderRadius: 'var(--radius-sm)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '14px',
-                fontWeight: 600,
-                background:
-                  i < simulation.currentIndex
-                    ? 'rgba(124, 58, 237, 0.15)'
-                    : i === simulation.currentIndex
+          {simulation.inputString.split('').map((char, i) => {
+            const isConsumed = animStep >= 0 ? i < animStep : i < simulation.currentIndex;
+            const isCurrent = animStep >= 0 ? i === animStep - 1 : false;
+
+            return (
+              <span
+                key={i}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: 'var(--radius-sm)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  background: isCurrent
                     ? 'rgba(6, 182, 212, 0.2)'
+                    : isConsumed
+                    ? 'rgba(124, 58, 237, 0.15)'
                     : 'transparent',
-                color:
-                  i === simulation.currentIndex
+                  color: isCurrent
                     ? 'var(--accent-secondary)'
-                    : i < simulation.currentIndex
+                    : isConsumed
                     ? 'var(--text-accent)'
                     : 'var(--text-muted)',
-                border: `1px solid ${
-                  i === simulation.currentIndex
-                    ? 'var(--accent-secondary)'
-                    : 'transparent'
-                }`,
-                transition: 'all var(--transition-fast)',
-              }}
-            >
-              {char}
+                  border: `1px solid ${
+                    isCurrent ? 'var(--accent-secondary)' : 'transparent'
+                  }`,
+                  transition: 'all var(--transition-fast)',
+                }}
+              >
+                {char}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Simulation path */}
+      {simulation.path.length > 0 && simulation.result !== 'idle' && (
+        <div
+          style={{
+            marginTop: '8px',
+            padding: '8px 12px',
+            background: 'var(--bg-secondary)',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid var(--border-subtle)',
+            fontSize: '12px',
+            fontFamily: 'var(--font-mono)',
+            color: 'var(--text-secondary)',
+            overflowX: 'auto',
+          }}
+        >
+          <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-sans)' }}>
+            Path:{' '}
+          </span>
+          {simulation.path.map((step, i) => (
+            <span key={i}>
+              <span
+                style={{
+                  color: animStep === i ? 'var(--accent-secondary)' : 'var(--text-primary)',
+                  fontWeight: animStep === i ? 700 : 400,
+                }}
+              >
+                {step.stateId}
+              </span>
+              {i < simulation.path.length - 1 && (
+                <span style={{ color: 'var(--text-muted)', margin: '0 2px' }}>
+                  →
+                </span>
+              )}
             </span>
           ))}
         </div>
