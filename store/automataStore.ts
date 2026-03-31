@@ -19,6 +19,11 @@ import type {
   AutomataNode,
   AutomataEdge,
 } from '../types/automata';
+import { regexToPostfix } from '../lib/parser';
+import { thompsonWithSteps } from '../lib/thompson';
+import { subsetWithSteps } from '../lib/subset';
+import { minimizeWithSteps } from '../lib/minimize';
+import { automatonToGraph } from '../lib/graphAdapter';
 
 export interface AutomataStore {
   // ─── Input ─────────────────────────────────────────────
@@ -63,6 +68,9 @@ export interface AutomataStore {
 
   // ─── Compile Pipeline ──────────────────────────────────
   compile: () => void;
+
+  // ─── Update Graph (when view mode changes) ─────────────
+  updateGraph: () => void;
 }
 
 const defaultSimulation: SimulationState = {
@@ -92,7 +100,19 @@ export const useAutomataStore = create<AutomataStore>((set, get) => ({
 
   // ─── View Mode ─────────────────────────────────────────
   viewMode: 'nfa',
-  setViewMode: (viewMode) => set({ viewMode }),
+  setViewMode: (viewMode) => {
+    set({ viewMode });
+    // Re-render graph for the new view mode
+    const store = get();
+    const automaton =
+      viewMode === 'nfa' ? store.nfa :
+      viewMode === 'dfa' ? store.dfa :
+      store.minDfa;
+    if (automaton) {
+      const { nodes, edges } = automatonToGraph(automaton);
+      set({ nodes, edges });
+    }
+  },
 
   // ─── Graph Data ────────────────────────────────────────
   nodes: [],
@@ -136,17 +156,40 @@ export const useAutomataStore = create<AutomataStore>((set, get) => ({
     }
 
     try {
-      // Phase 3+: This will call the actual algorithms
-      // For now, just clear any previous error
-      set({ error: 'Algorithms not yet implemented — coming in Phase 3!' });
+      // 1. Parse regex to postfix
+      const postfix = regexToPostfix(regex);
 
-      // The pipeline will be:
-      // 1. const postfix = regexToPostfix(regex)
-      // 2. const nfa = thompsonConstruction(postfix)
-      // 3. const dfa = subsetConstruction(nfa)
-      // 4. const minDfa = minimizeDFA(dfa)
-      // 5. const { nodes, edges } = automatonToGraph(nfa)
-      // 6. set({ nfa, dfa, minDfa, nodes, edges, error: null })
+      // 2. Build ε-NFA via Thompson's Construction
+      const { nfa, steps: thompsonSteps } = thompsonWithSteps(postfix);
+
+      // 3. Convert ε-NFA → DFA via Subset Construction
+      const { dfa, steps: subsetSteps } = subsetWithSteps(nfa);
+
+      // 4. Minimize DFA
+      const { minDfa, steps: minSteps } = minimizeWithSteps(dfa);
+
+      // 5. Combine all steps for the step-through viewer
+      const allSteps = [...thompsonSteps, ...subsetSteps, ...minSteps];
+
+      // 6. Convert the active automaton to graph format
+      const { viewMode } = get();
+      const activeAutomaton =
+        viewMode === 'nfa' ? nfa :
+        viewMode === 'dfa' ? dfa :
+        minDfa;
+      const { nodes, edges } = automatonToGraph(activeAutomaton);
+
+      set({
+        nfa,
+        dfa,
+        minDfa,
+        nodes,
+        edges,
+        steps: allSteps,
+        currentStepIndex: 0,
+        isPlaying: false,
+        error: null,
+      });
     } catch (err) {
       set({
         error: err instanceof Error ? err.message : 'Unknown error',
@@ -155,7 +198,21 @@ export const useAutomataStore = create<AutomataStore>((set, get) => ({
         minDfa: null,
         nodes: [],
         edges: [],
+        steps: [],
       });
+    }
+  },
+
+  // ─── Update Graph ──────────────────────────────────────
+  updateGraph: () => {
+    const { viewMode, nfa, dfa, minDfa } = get();
+    const automaton =
+      viewMode === 'nfa' ? nfa :
+      viewMode === 'dfa' ? dfa :
+      minDfa;
+    if (automaton) {
+      const { nodes, edges } = automatonToGraph(automaton);
+      set({ nodes, edges });
     }
   },
 }));
