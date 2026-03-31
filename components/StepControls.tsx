@@ -43,19 +43,34 @@ export default function StepControls() {
   const currentStep = hasSteps ? steps[currentStepIndex] : null;
 
   return (
-    <div className="animate-fade-in">
+    <div
+      className="animate-fade-in"
+      style={{
+        background: 'rgba(10, 11, 16, 0.85)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        padding: '16px',
+        borderRadius: 'var(--radius-xl)',
+        border: '1px solid var(--border-medium)',
+        boxShadow: '0 12px 48px rgba(0,0,0,0.6)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px',
+        width: '400px',
+        pointerEvents: 'auto',
+      }}
+    >
       {/* Step description */}
       <div
         style={{
           padding: '12px',
-          background: 'var(--bg-secondary)',
+          background: 'rgba(255, 255, 255, 0.03)',
           borderRadius: 'var(--radius-md)',
           border: '1px solid var(--border-subtle)',
           minHeight: '60px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          marginBottom: '12px',
         }}
       >
         {currentStep ? (
@@ -91,7 +106,6 @@ export default function StepControls() {
             height: '3px',
             background: 'var(--bg-tertiary)',
             borderRadius: 'var(--radius-full)',
-            marginBottom: '12px',
             overflow: 'hidden',
           }}
         >

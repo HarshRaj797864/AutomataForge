@@ -5,16 +5,16 @@ import AutomataCanvas from '../components/AutomataCanvas';
 import ConversionPanel from '../components/ConversionPanel';
 import StepControls from '../components/StepControls';
 import StringSimulator from '../components/StringSimulator';
-import PostfixDisplay from '../components/PostfixDisplay';
 import TransitionTable from '../components/TransitionTable';
 import KeyboardShortcuts from '../components/KeyboardShortcuts';
 import ExportMenu from '../components/ExportMenu';
 import HelpModal from '../components/HelpModal';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useAutomataStore } from '../store/automataStore';
 
 export default function HomePage() {
   const { setRegex, setViewMode, compile } = useAutomataStore();
+  const [activeTab, setActiveTab] = useState<'visual' | 'table'>('visual');
 
   // Handle URL parameters on initial load
   useEffect(() => {
@@ -130,154 +130,90 @@ export default function HomePage() {
           minHeight: 0,
         }}
       >
-        {/* ─── Left Area (Canvas + Bottom Panel) ───────────── */}
+        {/* ─── Left Area (Canvas / Table Workspace) ───────────── */}
         <div
           style={{
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
             minWidth: 0,
+            background: 'var(--bg-primary)',
           }}
         >
-          {/* Canvas (main area) */}
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              padding: '16px 0',
-              minHeight: 0,
-            }}
-          >
-            <AutomataCanvas />
+          {/* Workspace Tabs */}
+          <div style={{ display: 'flex', padding: '8px 16px', borderBottom: '1px solid var(--border-subtle)', gap: '12px', background: 'var(--bg-secondary)' }}>
+            <button
+              onClick={() => setActiveTab('visual')}
+              className={`tab ${activeTab === 'visual' ? 'tab-active' : ''}`}
+            >
+              Visual Automata
+            </button>
+            <button
+              onClick={() => setActiveTab('table')}
+              className={`tab ${activeTab === 'table' ? 'tab-active' : ''}`}
+            >
+              Transition Table
+            </button>
           </div>
 
-          {/* Bottom Panel */}
-          <div
-            style={{
-              height: '300px',
-              flexShrink: 0,
-              borderTop: '1px solid var(--border-subtle)',
-              display: 'flex',
-              background: 'rgba(10, 11, 16, 0.5)',
-            }}
-          >
-            {/* Transition Table */}
-            <div
-              style={{
-                flex: 1,
-                borderRight: '1px solid var(--border-subtle)',
-                padding: '16px',
-                overflowY: 'auto',
-              }}
-            >
-              <h2
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: 'var(--text-muted)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  marginBottom: '10px',
-                }}
-              >
-                Transition Table
-              </h2>
-              <TransitionTable />
-            </div>
-
-            {/* String Simulator */}
-            <div
-              style={{
-                flex: 1,
-                padding: '16px',
-                overflowY: 'auto',
-              }}
-            >
-              <h2
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: 'var(--text-muted)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  marginBottom: '10px',
-                }}
-              >
-                String Simulator
-              </h2>
-              <StringSimulator />
-            </div>
+          <div style={{ flex: 1, position: 'relative', overflow: 'hidden', display: 'flex' }}>
+            {activeTab === 'visual' ? (
+              <>
+                <div style={{ position: 'absolute', top: 16, left: 16, zIndex: 10 }}>
+                  <ConversionPanel />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <AutomataCanvas />
+                </div>
+                <div style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 10 }}>
+                  <StepControls />
+                </div>
+              </>
+            ) : (
+              <div style={{ flex: 1, padding: '24px', overflowY: 'auto' }}>
+                <TransitionTable />
+              </div>
+            )}
           </div>
         </div>
 
-        {/* ─── Right Sidebar ──────────────────────────────── */}
+        {/* ─── Right Sidebar (String Simulator Sandbox) ─────── */}
         <aside
           style={{
-            width: '320px',
+            width: '380px',
             borderLeft: '1px solid var(--border-subtle)',
-            padding: '16px 16px',
+            padding: '24px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '20px',
             overflowY: 'auto',
-            background: 'rgba(10, 11, 16, 0.5)',
+            background: 'var(--bg-secondary)',
             flexShrink: 0,
           }}
         >
-          {/* Section: Conversion */}
-          <section>
+          <div style={{ marginBottom: '24px' }}>
             <h2
               style={{
-                fontSize: '12px',
+                fontSize: '15px',
                 fontWeight: 600,
-                color: 'var(--text-muted)',
+                color: 'var(--text-primary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
-                marginBottom: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
               }}
             >
-              Conversion
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              Simulation Sandbox
             </h2>
-            <ConversionPanel />
-          </section>
-
-          {/* Section: Parse Info */}
-          <section>
-            <h2
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: 'var(--text-muted)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                marginBottom: '10px',
-              }}
-            >
-              Parse Info
-            </h2>
-            <PostfixDisplay />
-          </section>
-
-          {/* Divider */}
-          <div className="glow-line" />
-
-          {/* Section: Step Through */}
-          <section>
-            <h2
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: 'var(--text-muted)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                marginBottom: '10px',
-              }}
-            >
-              Step Through
-            </h2>
-            <StepControls />
-          </section>
+            <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '8px', lineHeight: 1.5 }}>
+              Type strings below to verify if they are accepted or rejected by the compiled Regular Language.
+            </p>
+          </div>
+          <StringSimulator />
         </aside>
       </div>
 
