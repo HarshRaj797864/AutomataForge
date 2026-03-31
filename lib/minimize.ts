@@ -276,7 +276,7 @@ export function minimizeDFA(dfa: DFA): DFA {
 
     minStateMap.set(minId, {
       id: minId,
-      label: isDeadState ? '∅' : label,
+      label: isDeadState ? '∅' : minId.replace('M', 'q'),
       isStart,
       isAccept,
     });

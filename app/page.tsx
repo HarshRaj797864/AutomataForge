@@ -130,17 +130,85 @@ export default function HomePage() {
           minHeight: 0,
         }}
       >
-        {/* ─── Canvas (main area) ─────────────────────────── */}
+        {/* ─── Left Area (Canvas + Bottom Panel) ───────────── */}
         <div
           style={{
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
-            padding: '16px 0',
             minWidth: 0,
           }}
         >
-          <AutomataCanvas />
+          {/* Canvas (main area) */}
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              padding: '16px 0',
+              minHeight: 0,
+            }}
+          >
+            <AutomataCanvas />
+          </div>
+
+          {/* Bottom Panel */}
+          <div
+            style={{
+              height: '300px',
+              flexShrink: 0,
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              background: 'rgba(10, 11, 16, 0.5)',
+            }}
+          >
+            {/* Transition Table */}
+            <div
+              style={{
+                flex: 1,
+                borderRight: '1px solid var(--border-subtle)',
+                padding: '16px',
+                overflowY: 'auto',
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: 'var(--text-muted)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  marginBottom: '10px',
+                }}
+              >
+                Transition Table
+              </h2>
+              <TransitionTable />
+            </div>
+
+            {/* String Simulator */}
+            <div
+              style={{
+                flex: 1,
+                padding: '16px',
+                overflowY: 'auto',
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: 'var(--text-muted)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  marginBottom: '10px',
+                }}
+              >
+                String Simulator
+              </h2>
+              <StringSimulator />
+            </div>
+          </div>
         </div>
 
         {/* ─── Right Sidebar ──────────────────────────────── */}
@@ -209,46 +277,6 @@ export default function HomePage() {
               Step Through
             </h2>
             <StepControls />
-          </section>
-
-          {/* Divider */}
-          <div className="glow-line" />
-
-          {/* Section: String Simulator */}
-          <section>
-            <h2
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: 'var(--text-muted)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                marginBottom: '10px',
-              }}
-            >
-              String Simulator
-            </h2>
-            <StringSimulator />
-          </section>
-
-          {/* Divider */}
-          <div className="glow-line" />
-
-          {/* Section: Transition Table */}
-          <section>
-            <h2
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: 'var(--text-muted)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                marginBottom: '10px',
-              }}
-            >
-              Transition Table
-            </h2>
-            <TransitionTable />
           </section>
         </aside>
       </div>

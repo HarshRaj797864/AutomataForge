@@ -106,7 +106,7 @@ export function subsetConstruction(nfa: NFA): DFA {
   const startIsAccept = hasAcceptState(startClosure, nfa);
   dfaStateMap.set(startId, {
     id: startId,
-    label: setToLabel(startClosure),
+    label: startId.replace('D', 'q'),
     isStart: true,
     isAccept: startIsAccept,
   });
@@ -144,7 +144,7 @@ export function subsetConstruction(nfa: NFA): DFA {
         const isAccept = hasAcceptState(closureResult, nfa);
         dfaStateMap.set(targetId, {
           id: targetId,
-          label: setToLabel(closureResult),
+          label: targetId.replace('D', 'q'),
           isStart: false,
           isAccept,
         });
@@ -208,7 +208,7 @@ export function subsetWithSteps(nfa: NFA): { dfa: DFA; steps: StepSnapshot[] } {
   const startIsAccept = hasAcceptState(startClosure, nfa);
   dfaStateMap.set(startId, {
     id: startId,
-    label: setToLabel(startClosure),
+    label: startId.replace('D', 'q'),
     isStart: true,
     isAccept: startIsAccept,
   });
@@ -252,7 +252,7 @@ export function subsetWithSteps(nfa: NFA): { dfa: DFA; steps: StepSnapshot[] } {
         const isAccept = hasAcceptState(closureResult, nfa);
         dfaStateMap.set(targetId, {
           id: targetId,
-          label: setToLabel(closureResult),
+          label: targetId.replace('D', 'q'),
           isStart: false,
           isAccept,
         });
