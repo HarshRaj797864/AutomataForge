@@ -164,6 +164,7 @@ export default function StringSimulator() {
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', width: '100%', textAlign: 'center' }}>
             {automaton ? 'Enter a string and click Test' : 'Compile a regex first'}
           </p>
+        ) : (
           <div style={{ width: '100%', padding: '4px 0' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
