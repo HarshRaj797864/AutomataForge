@@ -24,6 +24,8 @@ import { useAutomataStore } from '../store/automataStore';
 
 // ─── Custom Node Component ──────────────────────────────────────────────────
 
+// ─── Custom Node Component ──────────────────────────────────────────────────
+
 interface AutomataNodeData {
   label: string;
   isStart: boolean;
@@ -47,7 +49,10 @@ function AutomataNodeComponent({ data }: NodeProps<Node<AutomataNodeData>>) {
   return (
     <>
       <Handle type="target" position={Position.Left} style={{ opacity: 0, width: 8, height: 8 }} />
-      <div className={classes}>
+      <div
+        className={classes}
+        style={data.isAccept ? { outline: '3px solid red', outlineOffset: '2px' } : undefined}
+      >
         {data.label}
       </div>
       <Handle type="source" position={Position.Right} style={{ opacity: 0, width: 8, height: 8 }} />
@@ -74,11 +79,11 @@ function SelfLoopEdge({
   const strokeColor = isHL ? 'var(--accent-secondary)' : 'var(--text-muted)';
 
   // Draw a circular loop above the node.
-  // We use Y - 38 because nodes are 76px tall (radius 38)
-  const path = `M ${sourceX} ${sourceY - 38}
-    C ${sourceX - loopRadius * 2} ${sourceY - 38 - loopRadius * 2.5},
-      ${sourceX + loopRadius * 2} ${sourceY - 38 - loopRadius * 2.5},
-      ${sourceX} ${sourceY - 38}`;
+  // We use Y - 50 because nodes are 100px tall (radius 50)
+  const path = `M ${sourceX} ${sourceY - 50}
+    C ${sourceX - loopRadius * 2} ${sourceY - 50 - loopRadius * 2.5},
+      ${sourceX + loopRadius * 2} ${sourceY - 50 - loopRadius * 2.5},
+      ${sourceX} ${sourceY - 50}`;
 
   return (
     <>
@@ -97,7 +102,7 @@ function SelfLoopEdge({
           <div
             style={{
               position: 'absolute',
-              transform: `translate(-50%, -50%) translate(${sourceX}px, ${sourceY - 110}px)`,
+              transform: `translate(-50%, -50%) translate(${sourceX}px, ${sourceY - 130}px)`,
               background: 'var(--bg-primary)',
               padding: '2px 8px',
               borderRadius: '4px',
@@ -143,7 +148,7 @@ function AutomataEdgeComponent({
     targetX,
     targetY,
     targetPosition,
-    curvature: 0.25,
+    curvature: 0.4,
   });
 
   return (
@@ -279,7 +284,7 @@ function CanvasInner() {
         fitView({ padding: 0.3, duration: 800 });
       }, 50);
     }
-  }, [nodes.length, fitView]);
+  }, [nodes, fitView]);
 
   const flowNodes = useMemo(
     () =>
@@ -327,6 +332,7 @@ function CanvasInner() {
 
   return (
     <div
+      id="automata-canvas-container"
       className="glass-card"
       style={{
         width: 'calc(100% - 40px)',

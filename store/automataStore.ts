@@ -46,6 +46,9 @@ export interface AutomataStore {
   viewMode: ViewMode;
   setViewMode: (mode: ViewMode) => void;
 
+  activeTab: 'visual' | 'table';
+  setActiveTab: (tab: 'visual' | 'table') => void;
+
   // ─── Graph Data (React Flow ready) ─────────────────────
   nodes: AutomataNode[];
   edges: AutomataEdge[];
@@ -114,6 +117,9 @@ export const useAutomataStore = create<AutomataStore>((set, get) => ({
     }
   },
 
+  activeTab: 'visual',
+  setActiveTab: (activeTab) => set({ activeTab }),
+
   // ─── Graph Data ────────────────────────────────────────
   nodes: [],
   edges: [],
@@ -156,6 +162,9 @@ export const useAutomataStore = create<AutomataStore>((set, get) => ({
     }
 
     try {
+      // 0. Reset Simulation
+      get().resetSimulation();
+
       // 1. Parse regex to postfix
       const postfix = regexToPostfix(regex);
 

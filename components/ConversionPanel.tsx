@@ -14,13 +14,11 @@ export default function ConversionPanel() {
 
   return (
     <div className="animate-fade-in" style={{
-      background: 'rgba(10, 11, 16, 0.7)',
-      backdropFilter: 'blur(8px)',
-      WebkitBackdropFilter: 'blur(8px)',
+      background: 'var(--bg-elevated)',
       padding: '4px',
       borderRadius: 'var(--radius-lg)',
       border: '1px solid var(--border-medium)',
-      boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+      boxShadow: '0 8px 32px rgba(0,0,0,0.8)',
       display: 'inline-block'
     }}>
       {/* View mode tabs */}
@@ -30,7 +28,13 @@ export default function ConversionPanel() {
             key={tab.key}
             id={`tab-${tab.key}`}
             className={`tab ${viewMode === tab.key ? 'tab-active' : ''}`}
-            onClick={() => setViewMode(tab.key)}
+            onClick={() => {
+              setViewMode(tab.key);
+              const canvasElement = document.getElementById('main-workspace');
+              if (canvasElement) {
+                canvasElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              }
+            }}
           >
             {tab.label}
           </button>

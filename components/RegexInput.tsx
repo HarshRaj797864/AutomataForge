@@ -29,6 +29,10 @@ export default function RegexInput() {
       setRegex(value);
       setShowExamples(false);
       inputRef.current?.focus();
+      // Wait for state to flow down, then execute compile
+      setTimeout(() => {
+        // Just focus, do not auto-scroll
+      }, 100);
     },
     [setRegex]
   );
@@ -112,7 +116,9 @@ export default function RegexInput() {
                 right: 0,
                 zIndex: 50,
                 padding: '4px',
-                boxShadow: 'var(--shadow-lg)',
+                boxShadow: '0 12px 32px rgba(0,0,0,0.8)',
+                background: 'var(--bg-elevated)',
+                border: '1px solid var(--border-medium)',
               }}
             >
               {EXAMPLE_PATTERNS.map((ex) => (
@@ -163,7 +169,18 @@ export default function RegexInput() {
         </div>
 
         {/* Compile button */}
-        <button id="compile-btn" type="submit" className="btn btn-primary">
+        <button 
+          id="compile-btn" 
+          type="button" 
+          className="btn btn-primary"
+          onClick={(e) => {
+            e.preventDefault();
+            compile();
+            setTimeout(() => {
+              document.getElementById('main-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 50);
+          }}
+        >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polygon points="5 3 19 12 5 21 5 3" />
           </svg>

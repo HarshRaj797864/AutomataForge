@@ -24,10 +24,11 @@ function applyDagreLayout(
   g.setDefaultEdgeLabel(() => ({}));
   g.setGraph({
     rankdir: direction,
-    nodesep: 60,
-    ranksep: 80,
-    marginx: 40,
-    marginy: 40,
+    nodesep: 80,
+    ranksep: 110,
+    edgesep: 100,
+    marginx: 100,
+    marginy: 100,
   });
 
   nodes.forEach((node) => {

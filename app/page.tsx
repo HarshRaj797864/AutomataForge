@@ -6,14 +6,12 @@ import ConversionPanel from '../components/ConversionPanel';
 import StringSimulator from '../components/StringSimulator';
 import TransitionTable from '../components/TransitionTable';
 import KeyboardShortcuts from '../components/KeyboardShortcuts';
-import ExportMenu from '../components/ExportMenu';
 import HelpModal from '../components/HelpModal';
 import { useEffect, useState } from 'react';
 import { useAutomataStore } from '../store/automataStore';
 
 export default function HomePage() {
-  const { setRegex, setViewMode, compile } = useAutomataStore();
-  const [activeTab, setActiveTab] = useState<'visual' | 'table'>('visual');
+  const { setRegex, setViewMode, compile, activeTab, setActiveTab } = useAutomataStore();
 
   // Handle URL parameters on initial load
   useEffect(() => {
@@ -79,7 +77,7 @@ export default function HomePage() {
           <div>
             <h1
               style={{
-                fontSize: '18px',
+                fontSize: '24px',
                 fontWeight: 700,
                 lineHeight: 1.2,
                 letterSpacing: '-0.02em',
@@ -89,20 +87,18 @@ export default function HomePage() {
             </h1>
             <p
               style={{
-                fontSize: '11px',
+                fontSize: '14px',
                 color: 'var(--text-muted)',
                 letterSpacing: '0.03em',
               }}
             >
-              Regex → ε-NFA → DFA → Minimal DFA
+              Regex → ε-NFA → DFA (no dead states) → Minimal DFA
             </p>
           </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <HelpModal />
-          <ExportMenu />
-          <span className="badge badge-accent" style={{ marginLeft: '8px' }}>v0.1</span>
         </div>
       </header>
 
@@ -137,37 +133,58 @@ export default function HomePage() {
             background: 'var(--bg-primary)',
           }}
         >
-          {/* Workspace Tabs */}
-          <div style={{ display: 'flex', padding: '8px 16px', borderBottom: '1px solid var(--border-subtle)', gap: '12px', background: 'var(--bg-secondary)' }}>
-            <button
-              onClick={() => setActiveTab('visual')}
-              className={`tab ${activeTab === 'visual' ? 'tab-active' : ''}`}
-            >
-              Visual Automata
-            </button>
-            <button
-              onClick={() => setActiveTab('table')}
-              className={`tab ${activeTab === 'table' ? 'tab-active' : ''}`}
-            >
-              Transition Table
-            </button>
+          {/* Workspace Tabs & Mode Selection */}
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center',
+            padding: '8px 16px', 
+            borderBottom: '1px solid var(--border-subtle)', 
+            background: 'var(--bg-secondary)',
+          }}>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <button
+                onClick={() => {
+                  setActiveTab('visual');
+                  document.getElementById('main-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }}
+                className={`tab ${activeTab === 'visual' ? 'tab-active' : ''}`}
+              >
+                Visual Automata
+              </button>
+              <button
+                onClick={() => {
+                  setActiveTab('table');
+                  document.getElementById('main-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }}
+                className={`tab ${activeTab === 'table' ? 'tab-active' : ''}`}
+              >
+                Transition Table
+              </button>
+            </div>
+            
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <span style={{ fontSize: '15px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Mode:
+              </span>
+              <ConversionPanel />
+            </div>
           </div>
 
-          <div style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column' }}>
-            {activeTab === 'visual' ? (
-              <>
-                <div style={{ position: 'absolute', top: 16, left: 16, zIndex: 10 }}>
-                  <ConversionPanel />
-                </div>
-                <div style={{ flex: 1, position: 'relative' }}>
-                  <AutomataCanvas />
-                </div>
-              </>
-            ) : (
-              <div style={{ flex: 1, padding: '24px', overflowY: 'auto' }}>
-                <TransitionTable />
+          <div id="main-workspace" style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', padding: '16px' }}>
+            <div className="rainbow-wrapper" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <div className="glass-card" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: activeTab === 'table' ? '24px' : '0' }}>
+                {activeTab === 'visual' ? (
+                  <div style={{ flex: 1, position: 'relative' }}>
+                    <AutomataCanvas />
+                  </div>
+                ) : (
+                  <div style={{ flex: 1, overflowY: 'auto' }}>
+                    <TransitionTable />
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
 
@@ -187,7 +204,7 @@ export default function HomePage() {
           <div style={{ marginBottom: '24px' }}>
             <h2
               style={{
-                fontSize: '15px',
+                fontSize: '18px',
                 fontWeight: 600,
                 color: 'var(--text-primary)',
                 textTransform: 'uppercase',
@@ -203,30 +220,13 @@ export default function HomePage() {
               </svg>
               Simulation Sandbox
             </h2>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '8px', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '15px', color: 'var(--text-muted)', marginTop: '8px', lineHeight: 1.5 }}>
               Type strings below to verify if they are accepted or rejected by the compiled Regular Language.
             </p>
           </div>
           <StringSimulator />
         </aside>
       </div>
-
-      {/* ─── Footer ─────────────────────────────────────────── */}
-      <footer
-        style={{
-          padding: '8px 20px',
-          borderTop: '1px solid var(--border-subtle)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          fontSize: '11px',
-          color: 'var(--text-muted)',
-          background: 'rgba(10, 11, 16, 0.6)',
-        }}
-      >
-        <span>AutomataForge v0.1.0</span>
-        <span>Built with Next.js • React Flow • Zustand</span>
-      </footer>
     </div>
   );
 }

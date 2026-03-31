@@ -16,6 +16,7 @@ export default function StringSimulator() {
     viewMode,
     setViewMode,
     nfa,
+    setActiveTab,
   } = useAutomataStore();
   const [inputValue, setInputValue] = useState('');
   const [animStep, setAnimStep] = useState(-1);
@@ -50,7 +51,14 @@ export default function StringSimulator() {
       setViewMode('dfa');
     }
 
+    setActiveTab('visual');
     setAnimStep(0);
+
+    // Scroll the entire view up so the canvas is prominent but the input bar is visible
+    const canvasElement = document.getElementById('automata-canvas-container');
+    if (canvasElement) {
+      canvasElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
 
     // Auto-step animation
     let step = 0;
@@ -141,7 +149,7 @@ export default function StringSimulator() {
           id="sim-run"
           className={`btn btn-primary ${!automaton ? 'btn-disabled' : ''}`}
           onClick={handleSimulate}
-          style={{ whiteSpace: 'nowrap', padding: '0 24px', fontSize: '15px', fontWeight: 600 }}
+          style={{ whiteSpace: 'nowrap', padding: '0 24px', fontSize: '18px', fontWeight: 600 }}
         >
           Test String
         </button>
@@ -161,19 +169,19 @@ export default function StringSimulator() {
         }}
       >
         {simulation.result === 'idle' ? (
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)', width: '100%', textAlign: 'center' }}>
+          <p style={{ fontSize: '16px', color: 'var(--text-muted)', width: '100%', textAlign: 'center' }}>
             {automaton ? 'Enter a string and click Test' : 'Compile a regex first'}
           </p>
         ) : (
           <div style={{ width: '100%', padding: '4px 0' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', color: 'var(--text-primary)', fontWeight: 600 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '20px', color: 'var(--text-primary)', fontWeight: 600 }}>
                   &quot;{simulation.inputString}&quot;
                 </span>
                 <span
                   className={`badge ${resultBadgeClass[simulation.result]}`}
-                  style={{ marginLeft: '12px', fontSize: '12px', padding: '4px 8px' }}
+                  style={{ marginLeft: '12px', fontSize: '14px', padding: '4px 8px' }}
                 >
                   {simulation.result.toUpperCase()}
                 </span>
@@ -184,7 +192,7 @@ export default function StringSimulator() {
               <button
                 className="btn btn-secondary"
                 onClick={handleAnimate}
-                style={{ flex: 1, fontSize: '14px', fontWeight: 600, padding: '10px' }}
+                style={{ flex: 1, fontSize: '18px', fontWeight: 600, padding: '10px' }}
                 title="Animate traversal on canvas"
               >
                 ▶ Animate
@@ -192,7 +200,7 @@ export default function StringSimulator() {
               <button
                 className="btn btn-ghost"
                 onClick={handleReset}
-                style={{ flex: 1, fontSize: '14px', fontWeight: 600, padding: '10px', background: 'rgba(255,255,255,0.05)' }}
+                style={{ flex: 1, fontSize: '18px', fontWeight: 600, padding: '10px', background: 'rgba(255,255,255,0.05)' }}
               >
                 Clear
               </button>
@@ -227,11 +235,11 @@ export default function StringSimulator() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  width: '28px',
-                  height: '28px',
+                  width: '36px',
+                  height: '36px',
                   borderRadius: 'var(--radius-sm)',
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '14px',
+                  fontSize: '18px',
                   fontWeight: 600,
                   background: isCurrent
                     ? 'rgba(6, 182, 212, 0.2)'

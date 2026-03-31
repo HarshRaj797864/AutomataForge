@@ -1,12 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 /**
  * Help modal showing keyboard shortcuts, supported syntax, and about info.
  */
 export default function HelpModal() {
   const [isOpen, setIsOpen] = useState(false);
+
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
 
   return (
     <>
@@ -23,12 +35,15 @@ export default function HelpModal() {
         <div
           style={{
             position: 'fixed',
-            inset: 0,
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
             zIndex: 1000,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'rgba(0, 0, 0, 0.7)',
+            background: 'rgba(0, 0, 0, 0.85)',
             backdropFilter: 'blur(4px)',
           }}
           onClick={() => setIsOpen(false)}
@@ -36,11 +51,15 @@ export default function HelpModal() {
           <div
             className="glass-card animate-fade-in"
             style={{
-              maxWidth: '520px',
+              maxWidth: '600px',
               width: '90%',
-              maxHeight: '80vh',
+              maxHeight: '85vh',
               overflow: 'auto',
-              padding: '32px',
+              padding: '40px',
+              background: 'var(--bg-secondary)',
+              border: '1px solid var(--border-medium)',
+              boxShadow: '0 20px 50px rgba(0,0,0,0.8)',
+              position: 'relative',
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -140,7 +159,7 @@ export default function HelpModal() {
                 justifyContent: 'center',
                 fontSize: '13px',
               }}>
-                {['Regex', '→', 'Postfix', '→', 'ε-NFA', '→', 'DFA', '→', 'Min DFA'].map((item, i) => (
+                {['Regex', '→', 'Postfix', '→', 'ε-NFA', '→', 'DFA (no dead states)', '→', 'Min DFA'].map((item, i) => (
                   <span
                     key={i}
                     style={{
@@ -158,15 +177,21 @@ export default function HelpModal() {
               </div>
             </section>
 
-            {/* About */}
             <section>
               <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-accent)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                About
+                Usage Guide
               </h3>
+              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '12px' }}>
+                <strong>1. Compile:</strong> Type a regular expression like <code>(a|b)*abb</code> and press Enter or click Compile.
+              </p>
+              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '12px' }}>
+                <strong>2. Visualize:</strong> Use the Mode toggle (NFA/DFA/Min) to see different stages of the compilation.
+              </p>
+              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '12px' }}>
+                <strong>3. Test:</strong> Enter a string in the Simulation Sandbox on the right to see if it's accepted. You can animate the traversal step-by-step.
+              </p>
               <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                AutomataForge is an educational tool that visualizes how regular expressions
-                are compiled into finite automata. It implements all four core algorithms
-                from scratch with step-by-step animation support.
+                AutomataForge uses Thompson&apos;s construction for NFA, Subset construction for DFA, and Myhill-Nerode theorem for Minimization.
               </p>
             </section>
           </div>

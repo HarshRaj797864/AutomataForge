@@ -55,7 +55,7 @@ export default function TransitionTable() {
         style={{
           width: '100%',
           borderCollapse: 'collapse',
-          fontSize: '12px',
+          fontSize: '16px',
           fontFamily: 'var(--font-mono)',
         }}
       >
@@ -68,7 +68,7 @@ export default function TransitionTable() {
                 borderBottom: '1px solid var(--border-medium)',
                 color: 'var(--text-muted)',
                 fontWeight: 600,
-                fontSize: '10px',
+                fontSize: '14px',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
               }}
@@ -84,7 +84,7 @@ export default function TransitionTable() {
                   borderBottom: '1px solid var(--border-medium)',
                   color: 'var(--text-muted)',
                   fontWeight: 600,
-                  fontSize: '10px',
+                  fontSize: '14px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                 }}
@@ -124,7 +124,7 @@ export default function TransitionTable() {
                       style={{
                         color: 'var(--accent-secondary)',
                         marginRight: '4px',
-                        fontSize: '10px',
+                        fontSize: '14px',
                       }}
                     >
                       →
@@ -136,7 +136,7 @@ export default function TransitionTable() {
                       style={{
                         color: 'var(--accent-primary)',
                         marginLeft: '4px',
-                        fontSize: '10px',
+                        fontSize: '14px',
                       }}
                     >
                       ★
@@ -156,7 +156,7 @@ export default function TransitionTable() {
                         borderBottom: '1px solid var(--border-subtle)',
                         textAlign: 'center',
                         color: targets ? 'var(--text-secondary)' : 'var(--text-muted)',
-                        fontSize: '11px',
+                        fontSize: '15px',
                       }}
                     >
                       {targetStr}
