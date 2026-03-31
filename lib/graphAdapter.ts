@@ -31,7 +31,11 @@ function applyDagreLayout(
   });
 
   nodes.forEach((node) => {
-    g.setNode(node.id, { width: NODE_WIDTH, height: NODE_HEIGHT });
+    // Calculate approximate width: 56px base + ~8px per character.
+    // This allows wide '{q1,q2,q4}' labels to route edges correctly.
+    const labelLen = node.data.label ? String(node.data.label).length : 0;
+    const dynWidth = Math.max(NODE_WIDTH, 56 + labelLen * 8);
+    g.setNode(node.id, { width: dynWidth, height: NODE_HEIGHT });
   });
 
   edges.forEach((edge) => {
@@ -42,10 +46,13 @@ function applyDagreLayout(
 
   return nodes.map((node) => {
     const dagreNode = g.node(node.id);
+    const labelLen = node.data.label ? String(node.data.label).length : 0;
+    const dynWidth = Math.max(NODE_WIDTH, 56 + labelLen * 8);
+    
     return {
       ...node,
       position: {
-        x: dagreNode.x - NODE_WIDTH / 2,
+        x: dagreNode.x - dynWidth / 2,
         y: dagreNode.y - NODE_HEIGHT / 2,
       },
     };

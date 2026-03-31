@@ -85,7 +85,7 @@ export function validateRegex(regex: string): { valid: boolean; error?: string }
  * that imply concatenation.
  *
  * A '·' is inserted between two adjacent tokens when:
- *   - Previous is operand/*/+/?/)  AND  Current is operand/(
+ *   - Previous is operand/*//*+/?/)  AND  Current is operand/(
  *
  * Examples:
  *   "ab"        → "a·b"
@@ -182,7 +182,12 @@ export function toPostfix(regex: string): string {
  * Full pipeline: raw regex → postfix notation
  * Convenience function that validates, inserts concat operators, then converts to postfix.
  */
-export function regexToPostfix(regex: string): string {
+export function regexToPostfix(rawRegex: string): string {
+  // Pre-process: 
+  // 1. Convert ' + ' (with spaces) to '|' since in formal languages, a + b often means union.
+  // 2. Remove all whitespace so it's not treated as literal characters.
+  const regex = rawRegex.replace(/\s+\+\s+/g, '|').replace(/\s+/g, '');
+
   const validation = validateRegex(regex);
   if (!validation.valid) {
     throw new Error(validation.error);
