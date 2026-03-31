@@ -7,6 +7,7 @@ import StepControls from '../components/StepControls';
 import StringSimulator from '../components/StringSimulator';
 import PostfixDisplay from '../components/PostfixDisplay';
 import TransitionTable from '../components/TransitionTable';
+import KeyboardShortcuts from '../components/KeyboardShortcuts';
 
 export default function HomePage() {
   return (
@@ -20,6 +21,7 @@ export default function HomePage() {
         zIndex: 1,
       }}
     >
+      <KeyboardShortcuts />
       {/* ─── Header ─────────────────────────────────────────── */}
       <header
         style={{
