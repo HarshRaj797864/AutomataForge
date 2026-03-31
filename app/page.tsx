@@ -5,6 +5,8 @@ import AutomataCanvas from '../components/AutomataCanvas';
 import ConversionPanel from '../components/ConversionPanel';
 import StepControls from '../components/StepControls';
 import StringSimulator from '../components/StringSimulator';
+import PostfixDisplay from '../components/PostfixDisplay';
+import TransitionTable from '../components/TransitionTable';
 
 export default function HomePage() {
   return (
@@ -76,7 +78,7 @@ export default function HomePage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className="badge badge-accent">Phase 1</span>
+          <span className="badge badge-accent">v0.1</span>
         </div>
       </header>
 
@@ -146,6 +148,23 @@ export default function HomePage() {
             <ConversionPanel />
           </section>
 
+          {/* Section: Parse Info */}
+          <section>
+            <h2
+              style={{
+                fontSize: '12px',
+                fontWeight: 600,
+                color: 'var(--text-muted)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+                marginBottom: '10px',
+              }}
+            >
+              Parse Info
+            </h2>
+            <PostfixDisplay />
+          </section>
+
           {/* Divider */}
           <div className="glow-line" />
 
@@ -184,6 +203,26 @@ export default function HomePage() {
               String Simulator
             </h2>
             <StringSimulator />
+          </section>
+
+          {/* Divider */}
+          <div className="glow-line" />
+
+          {/* Section: Transition Table */}
+          <section>
+            <h2
+              style={{
+                fontSize: '12px',
+                fontWeight: 600,
+                color: 'var(--text-muted)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+                marginBottom: '10px',
+              }}
+            >
+              Transition Table
+            </h2>
+            <TransitionTable />
           </section>
         </aside>
       </div>
